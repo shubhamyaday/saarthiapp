@@ -31,6 +31,11 @@
       "expo-router",
       "expo-secure-store"
     ],
-    "owner": "shubh28107"
+    "owner": "shubh28107",
+    "extra": {
+      "eas": {
+        "projectId": "b9beb72f-3091-4217-8b64-f6f45725e4a1"
+      }
+    }
   }
 }
