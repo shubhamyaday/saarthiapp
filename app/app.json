@@ -26,7 +26,6 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "saarthi",
-    "newArchEnabled": true,
     "plugins": [
       "expo-router",
       "expo-secure-store"
