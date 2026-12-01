@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Saarthi",
-    "slug": "saarthi",
+    "slug": "saarthi-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -30,6 +30,7 @@
     "plugins": [
       "expo-router",
       "expo-secure-store"
-    ]
+    ],
+    "owner": "shubh28107"
   }
 }
