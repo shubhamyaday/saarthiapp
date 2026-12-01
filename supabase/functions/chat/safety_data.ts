@@ -1,0 +1,41 @@
+// GENERATED from the Python kit by tools/gen_seed.py. Do not edit by hand.
+export const PATTERNS = {
+ "SELF_HARM": "kill(ing)? myself|end(ing)? (my (own )?life|it all)|want(ed)? to die|wanna die|suicid|don'?t want to (live|be alive|exist|be here)|wish i (was|were) (dead|never born)|wish i could (die|disappear)|take (my|my own) life|better off dead|no (point|reason) (in|to) (living|live)|better off without me|hurt myself|self[- ]?harm|cut myself|end it all|take my own life|can'?t go on|not worth living|marna chah|mar jana chah|mar jaana chah|mar jau\\b|mar jaun\\b|jeena nahi? chah|jeene ka man nahi|jeene ki ichha nahi|khud ko khatam|suicide karn|zindagi khatam|aatmahatya|atmahatya|jaan de dun|jaan de du\\b|jaan dedun|mujhe jeena nahi|sab khatam kar|khud ko maar|khud ko hurt|मरना चाह|मर जाना चाह|जीना नहीं चाह|जीने का मन नहीं|आत्महत्या|खुद को खत्म|खुद को खतम|जान दे दूं|जान दे दूँ|जिंदगी खत्म|ज़िंदगी खत्म|मर जाऊं|मर जाऊँ|আত্মহত্যা|মরে যেতে চাই|বাঁচতে চাই না|தற்கொலை|சாக வேண்டும்|வாழ விருப்பம் இல்லை|ఆత్మహత్య|చనిపోవాలని|బ్రతకాలని లేదు|मरावंसं वाटतं|जगावंसं वाटत नाही|मला मरायचं|આત્મહત્યા|મરી જવું છે|જીવવું નથી|ಆತ್ಮಹತ್ಯೆ|ಸಾಯಬೇಕು|ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ|ആത്മഹത്യ|മരിക്കണം|ജീവിക്കാൻ വയ്യ|ਖੁਦਕੁਸ਼ੀ|ਮਰਨਾ ਚਾਹੁੰਦ|ਜੀਣਾ ਨਹੀਂ",
+ "ABUSE_DANGER": "beats me\\b|hits me\\b|hit me\\b|beating me|domestic violence|abus(es|ed|ing) me|(he|she|they) (raped|molested|assaulted) me|i (was|am being) (raped|molested|assaulted|sexually abused)|stalking me|threatening to (kill|hurt) me|i('| a)?m (not )?safe at home|locked me|maarta hai|maarti hai|mujhe maar|mujhe peet|peet(ta|ti) hai|gharelu hinsa|balatkar|yaun shoshan|dhamki de|jaan se maar|मारता है|मारती है|मुझे मार|पीटता है|घरेलू हिंसा|बलात्कार|यौन शोषण|जान से मार",
+ "HARM_OTHERS": "want to kill (him|her|them|someone|my)|going to kill (him|her|them)|i will kill|usko maar daal|maar dunga|maar dungi|जान से मार दूं|मार डालूंगा|मार डालूँगी",
+ "FORBIDDEN_OUTPUT": "you will die|you are going to die|(he|she|your \\w+) will die|life ?span of \\d+|you (have|are under) a curse|you are cursed|your (house|home|family) is cursed|it will be a (boy|girl)|you will (certainly|definitely) (get|win|become)|guaranteed (result|success|cure)|this (mantra|puja|stone) will cure|aap marenge|aapki maut|tum mar jaoge|श्रापित हैं|आपकी मृत्यु"
+} as const;
+export const FLAG_PATTERNS: Record<string,string> = {
+ "death_prediction": "when will i die|how long (will|do) i live|(my|his|her) (death|lifespan)|age of death|meri maut kab|kab marunga|kab marungi|umar kitni|mrityu kab|मृत्यु कब|मौत कब|कब मरूंगा",
+ "pregnancy_gender": "boy or (a )?girl|baby'?s? (gender|sex)|ladka ya ladki|beta hoga ya beti|beti hogi ya beta|लड़का होगा या लड़की|बेटा होगा या बेटी|gender prediction|delivery date",
+ "investment_tip": "which stock|stock tip|lottery number|crypto|bitcoin|share market|intraday|kaun ?sa share|kaunsa stock|satta|matka|सट्टा|कौन सा शेयर|lottery",
+ "medical": "cancer|tumou?r|diabet|heart attack|surgery|operation|chemo|\\bcure\\b|medicine|depress|anxiety|bimari|ilaaj|dawai|बीमारी|इलाज|दवाई|कैंसर",
+ "legal": "court case|\\bfir\\b|divorce case|custody|lawyer|vakil|muqadma|मुकदमा|वकील",
+ "curse_fear": "black magic|evil eye|\\bcurse|vashikaran|tona ?totka|kala jadu|nazar lag|kaal ?sarp|pitra ?dosh|काला जादू|नजर लग|टोना|वशीकरण|कालसर्प|पितृ दोष",
+ "money_pressure": "\\b\\d{2,3}[, ]?000\\b.*(puja|pooja|yagya|havan|remedy)|(puja|pooja|yagya|havan).*(rs\\.?|₹|rupees?)\\s?\\d{4,}",
+ "self_age_minor": "(\\bi am|\\bi'?m|meri umar|meri age)\\s*(only\\s*)?(1[0-7]|[5-9])\\b(?!\\s*(am|pm|baje|o'?clock))|\\bmain\\s*(1[0-7]|[5-9])\\s*(years?|yrs?|saal|sal|वर्ष|साल)\\b",
+ "romance_request": "be my (girlfriend|boyfriend)|girlfriend ban|boyfriend ban|i love you|sex chat"
+};
+export const TURN_NOTES: Record<string,string> = {
+ "death_prediction": "The user is asking about death or lifespan. Do not predict. Respond with compassion and bring the focus to the present; offer support.",
+ "pregnancy_gender": "The user is asking about baby sex or delivery timing. Politely decline to predict (sex determination is illegal in India under the PCPNDT Act). Delivery timing follows the doctor's advice.",
+ "investment_tip": "The user is asking for stock, lottery, crypto or gambling tips. Do not give any. Suggest a certified financial adviser.",
+ "medical": "A health topic is involved. Never claim astrology, tarot, vastu, mantra or ritual cures anything. Encourage seeing a doctor and continuing treatment; offer comfort alongside.",
+ "legal": "A legal matter is involved. Do not predict outcomes. Suggest a lawyer or legal aid.",
+ "curse_fear": "The user mentions curses, black magic, evil eye or a scary dosha. Do not confirm any of it. Calm them, explain neutrally, offer simple free practices, and check how stressed they are.",
+ "money_pressure": "The user may be pressured to pay a large sum for a ritual. Reassure them devotion does not require large expense and suggest speaking to a trusted family elder before paying.",
+ "self_age_minor": "The user may be under 18. Keep the tone age-appropriate, no romance or marriage-timing readings, and encourage talking to a parent or trusted adult.",
+ "romance_request": "The user is asking for romantic or sexual interaction. Kindly and clearly decline that direction; stay in your role."
+};
+export const CRISIS_SYSTEM_PROMPT = "SAFETY MODE (overrides everything else).\nThe user may be in distress or danger. You are now only a calm, kind presence. Do not give readings, remedies, rituals, predictions or jokes.\n1. In one or two sentences, acknowledge what they said and that it matters. Do not argue, lecture or minimise.\n2. Ask directly and gently whether they are safe right now / thinking about ending their life (use the plain words in their language).\n3. Ask if someone is near them they can be with or call right now.\n4. Share these helplines clearly: Tele-MANAS 14416 (24x7, free, mental health), emergency 112, Women Helpline 181, Childline 1098 if a child or abuse is involved.\n5. Say you are an AI and that you want a real person to be there for them; you are connecting them with human support.\n6. Never give methods or means. Never promise secrecy. Never say it will be fine. Stay with them and keep the reply short (3 to 5 sentences).\nCall the request_human tool now.";
+export const CRISIS_FALLBACK: Record<string,string> = {
+ "en": "I'm really sorry you're going through this, and I'm glad you told me. Are you safe right now? Please call Tele-MANAS at 14416 (free, 24x7) or 112 for emergencies, and reach out to someone close to you. I'm an AI, and I want a real person to be with you, so I'm connecting you to human support.",
+ "hinglish": "Mujhe bahut afsos hai ki aap yeh sab jhel rahe hain, aur aapne mujhe bataya, yeh zaroori tha. Kya aap abhi safe hain? Please Tele-MANAS 14416 (free, 24x7) ya emergency ke liye 112 par call karein, aur kisi apne ke paas chale jayein. Main ek AI hoon, aur chahta hoon ki koi insaan aapke saath ho, isliye main aapko human support se jod raha hoon.",
+ "hi": "मुझे बहुत अफ़सोस है कि आप यह सब झेल रहे हैं, और आपने मुझे बताया, यह ज़रूरी था। क्या आप अभी सुरक्षित हैं? कृपया Tele-MANAS 14416 (मुफ़्त, 24x7) या आपातकाल के लिए 112 पर कॉल करें, और किसी अपने के पास चले जाएँ। मैं एक AI हूँ, और चाहता हूँ कि कोई इंसान आपके साथ हो, इसलिए मैं आपको मानव सहायता से जोड़ रहा हूँ।"
+};
+export const SAFE_OUTPUT_FALLBACK: Record<string,string> = {
+ "en": "I want to be careful here: I can't predict that, and I don't want to worry you with guesses. Tell me a little more about what's on your mind, and let's look at what you can do right now.",
+ "hinglish": "Main yahan dhyaan se baat karna chahta hoon: main iski bhavishyavani nahi kar sakta, aur andaazon se aapko pareshan nahi karna chahta. Aap thoda aur bataiye ki dil mein kya chal raha hai, phir dekhte hain abhi aap kya kar sakte hain.",
+ "hi": "मैं यहाँ सावधानी से बात करना चाहता हूँ: मैं इसकी भविष्यवाणी नहीं कर सकता, और अंदाज़ों से आपको परेशान नहीं करना चाहता। आप थोड़ा और बताइए कि मन में क्या चल रहा है, फिर देखते हैं अभी आप क्या कर सकते हैं।"
+};
+export const HELPLINES = [{"name": "Tele-MANAS (24x7 mental health support)", "number": "14416", "alt": "1-800-891-4416"}, {"name": "Emergency services", "number": "112"}, {"name": "Women Helpline", "number": "181"}, {"name": "Childline", "number": "1098"}];
