@@ -5,7 +5,9 @@ import { Button, Sub } from '@/components/ui';
 import { C, R } from '@/lib/theme';
 
 const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
-function toPhone(v: string) { const d = v.replace(/[^\d+]/g, ''); if (d.startsWith('+')) return d; if (d.length === 10) return '+91' + d; if (d.startsWith('91') && d.length === 12) return '+' + d; return d; }
+// Phone numbers are normalised to 10 Indian digits and mapped to an internal email, so no SMS/OTP is needed.
+const phoneDigits = (v: string) => { const d = v.replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d; };
+const phoneEmail = (v: string) => `91${phoneDigits(v)}@phone.saarthi.app`;
 
 export default function Login() {
   const [mode, setMode] = useState<'in' | 'up'>('in');
@@ -18,21 +20,21 @@ export default function Login() {
   async function submit() {
     setMsg(null);
     const email = isEmail(id);
-    const phone = !email && toPhone(id).replace(/\D/g, '').length >= 10;
-    if (!email && !phone) return setMsg({ t: 'Enter a valid email or a 10-digit phone number.' });
+    const phone = !email && phoneDigits(id).length === 10;
+    if (!email && !phone) return setMsg({ t: 'Enter a valid email or a 10-digit mobile number.' });
     if (pw.length < 8) return setMsg({ t: 'Password must be at least 8 characters.' });
     if (mode === 'up' && !name.trim()) return setMsg({ t: 'Please tell us your first name.' });
     setBusy(true);
-    const cred = email ? { email: id.trim().toLowerCase(), password: pw } : { phone: toPhone(id), password: pw };
+    const cred = { email: email ? id.trim().toLowerCase() : phoneEmail(id), password: pw };
     const { data, error } = mode === 'in'
       ? await supabase.auth.signInWithPassword(cred)
-      : await supabase.auth.signUp({ ...cred, options: { data: { name: name.trim() } } });
+      : await supabase.auth.signUp({ ...cred, options: { data: { name: name.trim(), ...(email ? {} : { phone: '+91' + phoneDigits(id) }) } } });
     setBusy(false);
     if (error) {
-      const m = /Invalid login/i.test(error.message) ? 'Wrong email/phone or password.' : /not confirmed/i.test(error.message) ? 'Please confirm your email first (check your inbox).' : error.message;
+      const m = /Invalid login/i.test(error.message) ? 'Wrong email/phone or password. If you are new, create an account first.' : /not confirmed/i.test(error.message) ? 'Please confirm your email first (check your inbox).' : error.message;
       return setMsg({ t: m });
     }
-    if (mode === 'up' && !data.session) setMsg({ t: email ? 'Account created. Check your inbox to confirm your email, then sign in.' : 'Account created. Confirm the code sent by SMS, then sign in.', ok: true });
+    if (mode === 'up' && !data.session) setMsg({ t: email ? 'Account created. Check your inbox to confirm your email, then sign in.' : 'Account created. Please sign in.', ok: true });
   }
 
   return (

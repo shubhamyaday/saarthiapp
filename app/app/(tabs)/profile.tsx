@@ -24,7 +24,7 @@ export default function Profile() {
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12, maxWidth: 720, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-      <Card><Text style={{ fontWeight: '700', color: C.ink }}>{session?.user.email || session?.user.phone}</Text><Sub>Shared with your guides so you don't repeat yourself. Everything here is optional.</Sub></Card>
+      <Card><Text style={{ fontWeight: '700', color: C.ink }}>{(session?.user.email ?? '').endsWith('@phone.saarthi.app') ? '+' + session!.user.email!.split('@')[0] : session?.user.email || session?.user.phone}</Text><Sub>Shared with your guides so you don't repeat yourself. Everything here is optional.</Sub></Card>
       <In label="First name" v={f.name} on={set('name')} />
       <In label="Date of birth (YYYY-MM-DD)" v={f.dob} on={set('dob')} />
       <In label="Time of birth (e.g. 06:45 AM)" v={f.tob} on={set('tob')} />
