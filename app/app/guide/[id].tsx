@@ -1,47 +1,63 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
-import { supabase, Guide, Agent, avgRating } from '@/lib/supabase';
+import { Image, ScrollView, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { supabase, Guide, avgRating, inHindi } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { startChat } from '@/lib/api';
-import { Avatar, Button, Card, Chip, Sub } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { BackDot, Button, Chip, H, Loading, Scallop, Sub, Tap, Text } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { PORTRAIT } from '@/lib/portraits';
+import { C, R, S, look } from '@/lib/theme';
 
+const LANG: Record<string, string> = { hi: 'हिन्दी', hinglish: 'Hinglish', en: 'English', ta: 'தமிழ்', te: 'తెలుగు', bn: 'বাংলা', mr: 'मराठी', gu: 'ગુજરાતી', pa: 'ਪੰਜਾਬੀ', ur: 'اردو' };
 export default function GuideProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const r = useRouter();
+  const r = useRouter(), bottom = useSafeAreaInsets().bottom, top = useSafeAreaInsets().top;
   const { profile } = useAuth();
-  const [g, setG] = useState<Guide | null>(null);
-  const [agent, setAgent] = useState<Agent | null>(null);
+  const t = (en: string, hi: string) => (profile?.language === 'hi' ? hi : en);
+  const [raw, setG] = useState<Guide | null>(null);
+  const g = raw && inHindi(raw, profile?.language === 'hi');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  useEffect(() => {
-    supabase.from('guides').select('*').eq('id', id).maybeSingle().then(async ({ data }) => {
-      setG(data as Guide);
-      if (data) { const { data: a } = await supabase.from('agents').select('*').eq('id', (data as Guide).category).maybeSingle(); setAgent(a as Agent); }
-    });
-  }, [id]);
-  if (!g || !agent) return <ActivityIndicator color={C.brand} style={{ marginTop: 60 }} />;
-  const avg = avgRating(g);
-  async function go() {
+  useEffect(() => { supabase.from('guides').select('*').eq('id', id).maybeSingle().then(({ data }) => { if (data) setG(data as Guide); else setErr(t('This guide is not available any more.', 'यह गाइड अब उपलब्ध नहीं है।')); }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!g) return err ? <Sub style={{ padding: 24, paddingTop: 80 }}>{err}</Sub> : <Loading />;
+  const avg = avgRating(g), k = look(g.category), src = PORTRAIT[g.id] ?? (g.photo_url ? { uri: g.photo_url } : null);
+  async function go(q?: string) {
     setBusy(true); setErr('');
-    try { r.replace(`/chat/${await startChat(g!, profile?.language)}`); } catch (e) { setErr((e as Error).message); setBusy(false); }
+    try { r.replace({ pathname: '/chat/[id]', params: { id: await startChat(g!, profile?.language), ...(q ? { q } : {}) } }); } catch (e) { setErr((e as Error).message); setBusy(false); }
   }
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-      <Stack.Screen options={{ title: g.name }} />
-      <View style={{ alignItems: 'center', gap: 8 }}>
-        <Avatar name={g.name} color={agent.accent} size={92} />
-        <Text style={{ fontSize: 24, fontWeight: '800', color: C.ink }}>{g.name}</Text>
-        <Sub style={{ textAlign: 'center' }}>{agent.title} · AI guide</Sub>
-        <Text style={{ color: C.ink, fontWeight: '600' }}>{avg !== null ? `★ ${avg.toFixed(1)} (${g.rating_count} ratings)` : 'New'}</Text>
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <BackDot />
+        <View style={{ backgroundColor: k.bg, alignItems: 'center', paddingTop: top }}>{src ? <Image source={src} style={{ width: '100%', maxWidth: 460, height: 350 }} resizeMode="cover" accessibilityLabel={g.name} /> : <View style={{ height: 120 }} />}</View>
+        <Scallop color={k.bg} />
+        <View style={{ paddingHorizontal: 18, paddingTop: 8, gap: 22, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+          <View style={{ gap: 4 }}>
+            <H style={{ fontSize: S.h1 }}>{g.name}</H>
+            <Text style={{ fontSize: 18, fontWeight: '600', color: k.deep }}>{g.title}</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}><Chip label={t('AI guide', 'AI गाइड')} bg={k.soft} fg={k.deep} />{avg !== null && <Chip label={`★ ${avg.toFixed(1)} (${g.rating_count})`} />}</View>
+          </View>
+          <Text style={{ fontSize: 18, lineHeight: 28 }}>{g.about || g.tagline}</Text>
+          {g.starter_questions.length > 0 && (
+            <View style={{ gap: 10 }}>
+              <H style={{ fontSize: S.lg }}>{t('Start with a question', 'एक सवाल से शुरू करें')}</H>
+              {g.starter_questions.map((q) => (
+                <Tap key={q} onPress={() => go(q)} disabled={busy} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: k.soft, borderRadius: R.md, paddingHorizontal: 16, paddingVertical: 14 }}>
+                  <Text style={{ flex: 1, fontWeight: '600', color: C.ink }}>{q}</Text><Icon name="next" size={18} color={k.deep} weight={2.4} />
+                </Tap>
+              ))}
+            </View>
+          )}
+          {g.topics.length > 0 && <View style={{ gap: 10 }}><H style={{ fontSize: S.lg }}>{t('Can help with', 'इनमें मदद')}</H><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{g.topics.map((x) => <Chip key={x} label={x} />)}</View></View>}
+          <Sub>{t('Speaks', 'भाषाएँ')}: {g.languages.map((x) => LANG[x] ?? x).join(', ')}</Sub>
+        </View>
+      </ScrollView>
+      <View style={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: bottom + 14, borderTopWidth: 1, borderColor: C.line, backgroundColor: '#fff', gap: 8 }}>
+        {err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
+        <Button title={t(`Chat with ${g.name}`, `${g.name} से बात करें`)} icon="chat" onPress={() => go()} loading={busy} style={{ maxWidth: 684, width: '100%', alignSelf: 'center' }} />
       </View>
-      <Card style={{ gap: 8 }}><Text style={{ fontWeight: '700', color: C.ink }}>About</Text><Sub>{g.about || g.tagline}</Sub></Card>
-      {g.topics.length > 0 && <View style={{ gap: 8 }}><Text style={{ fontWeight: '700', color: C.ink }}>Can help with</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{g.topics.map((t) => <Chip key={t} label={t} />)}</View></View>}
-      <View style={{ gap: 8 }}><Text style={{ fontWeight: '700', color: C.ink }}>Languages</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{g.languages.map((t) => <Chip key={t} label={t} />)}</View></View>
-      <Sub style={{ fontSize: 12 }}>This is an AI guide. It offers reflection and traditional perspectives, not medical, legal or financial advice.</Sub>
-      {err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
-      <Button title={`Chat with ${g.name}`} onPress={go} loading={busy} />
-    </ScrollView>
+    </View>
   );
 }

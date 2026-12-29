@@ -33,7 +33,7 @@ export async function complete(o: {
   runTool: (name: string, input: any) => Promise<unknown>; maxRounds?: number; maxTokens?: number;
 }): Promise<string> {
   const messages = [...o.messages];
-  const base = { model: o.model, max_tokens: o.maxTokens ?? 700, system: o.system, ...(o.tools.length ? { tools: o.tools } : {}) };
+  const base = { model: o.model, max_tokens: o.maxTokens ?? 1100, system: o.system, ...(o.tools.length ? { tools: o.tools } : {}) };
   for (let round = 0; round < (o.maxRounds ?? 5); round++) {
     const res = await call({ ...base, messages });
     const uses = (res.content ?? []).filter((b: any) => b.type === "tool_use");

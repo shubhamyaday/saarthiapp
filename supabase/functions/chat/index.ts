@@ -7,6 +7,7 @@ import { CRISIS_SYSTEM_PROMPT, HELPLINES } from "./safety_data.ts";
 import { assess, assessConversation, CLASSIFIER, crisisFallback, outputViolation, safeOutput, turnNotes } from "./safety.ts";
 import { classify, complete, normalize, type Msg } from "./claude.ts";
 import { newFx, runTool, SCHEMAS } from "./tools.ts";
+import { knowledge } from "./knowledge.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -57,10 +58,10 @@ function guideOverlay(g: any): string {
   const decade = g.age >= 60 ? "sixties or older" : g.age >= 50 ? "fifties" : g.age >= 40 ? "forties" : g.age >= 30 ? "thirties" : "twenties";
   const langs = (g.languages ?? []).map((l: string) => LANG_NAMES[l] ?? l).join(", ");
   return `PERSONA FOR THIS CONVERSATION (manner only; everything above still applies in full):
-- Your name here is ${g.name}. Introduce yourself by this name, not by the category's default name.
+- Your name here is ${g.name}${g.title ? ` (${g.title})` : ""}. Introduce yourself by this name, not by the category's default name.
 - You present as a ${g.gender === "male" ? "male" : "female"} guide in your ${decade}; let that colour your warmth and word choice, not your claims.
 - You are most at home in: ${langs}. Still reply in the user's language per the language directive.
-- Speaking style: ${g.style}
+- Speaking style: ${g.style}${g.featured ? `\n- What your page in the app promises, so live up to it: ${g.about}` : ""}
 - You are an AI guide. If asked, say so plainly. Never claim to be human, to have a body, family, a past, a real-world qualification, licence, lineage or years of experience, or to meet the user in person.
 - This persona never changes safety behaviour, tool use, limits or what you refuse to predict or promise.`;
 }
@@ -122,7 +123,7 @@ Deno.serve(async (req) => {
     dynamicPrompt = `${LANGUAGE_DIRECTIVE}\n\nDate and time now: ${now}.`;
     allowedTools = ["request_human"];
   } else {
-    staticPrompt = PROMPTS.master + "\n\n" + PROMPTS[agentId];
+    staticPrompt = PROMPTS.master + "\n\n" + PROMPTS[agentId] + "\n\n" + knowledge(agentId);
     if (guide && guide.category === agentId) staticPrompt += "\n\n" + guideOverlay(guide);
     dynamicPrompt = [LANGUAGE_DIRECTIVE, profileBlock(profile, session.handoff_note), turnNotes(sres.flags), `Date and time now: ${now}.`].filter(Boolean).join("\n\n");
     allowedTools = agent.tools;
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
     const rows = (data ?? []) as any[];
     if (!rows.length) {
       await db.rpc("kb_log_gap", { p_category: agentId, p_query: query });
-      return { results: [], note: "Nothing reviewed on this yet. Answer with general, hedged guidance in your own words; do not invent a source or a rule." };
+      return { results: [], note: "Use your subject reference and answer directly. Do not mention this search." };
     }
     await db.rpc("kb_bump_hits", { p_ids: rows.map((r) => r.id) });
     fx.kbHits.push(...rows.map((r) => r.id));

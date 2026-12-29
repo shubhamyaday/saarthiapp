@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View, ActivityIndicator } from 'react-native';
+import { ScrollView, View, ActivityIndicator } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { supabase, Guide } from '@/lib/supabase';
-import { Button, Card, Sub, Chip } from '@/components/ui';
+import { Button, Card, Sub, Chip, Text } from '@/components/ui';
 import { PlanAdmin } from '@/components/plan-admin';
 import { C } from '@/lib/theme';
 
@@ -32,7 +32,7 @@ export default function Admin() {
   const hideReview = async (r: Review) => { await supabase.from('reviews').update({ hidden: !r.hidden }).eq('session_id', r.session_id); load(); };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 10, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 12, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['plan', 'guides', 'reviews', 'safety'] as Tab[]).map((t) => <Button key={t} title={t[0].toUpperCase() + t.slice(1)} kind={tab === t ? 'primary' : 'ghost'} onPress={() => setTab(t)} style={{ flex: 1, minHeight: 40, paddingHorizontal: 4 }} />)}
       </View>
@@ -40,7 +40,7 @@ export default function Admin() {
       {tab === 'guides' && guides.map((g) => (
         <Card key={g.id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View><Text style={{ fontWeight: '700', color: C.ink }}>{g.name}</Text><Sub style={{ fontSize: 12 }}>{g.category} · {g.rating_count ? (g.rating_sum / g.rating_count).toFixed(1) + '★ (' + g.rating_count + ')' : 'no ratings'}</Sub></View>
+            <View><Text style={{ fontWeight: '700', color: C.ink }}>{g.name}</Text><Sub style={{ fontSize: 14 }}>{g.category} · {g.rating_count ? (g.rating_sum / g.rating_count).toFixed(1) + '★ (' + g.rating_count + ')' : 'no ratings'}</Sub></View>
             <Chip label={g.status} />
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -59,7 +59,7 @@ export default function Admin() {
         <Card key={e.id} style={{ gap: 4 }}>
           <Text style={{ fontWeight: '700', color: C.danger }}>{(e.categories ?? []).join(', ') || 'flag'} {e.human_requested ? '· human requested' : ''}</Text>
           <Text style={{ color: C.ink }}>{e.excerpt}</Text>
-          <Sub style={{ fontSize: 12 }}>{e.agent_id} · {new Date(e.created_at).toLocaleString('en-IN')}</Sub>
+          <Sub style={{ fontSize: 14 }}>{e.agent_id} · {new Date(e.created_at).toLocaleString('en-IN')}</Sub>
         </Card>
       )))}
     </ScrollView>

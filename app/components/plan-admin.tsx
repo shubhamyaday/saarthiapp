@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Switch, TextInput, View } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { billing } from '@/lib/plan';
 import { rupees } from '@/lib/api';
-import { Button, Card, Sub } from '@/components/ui';
+import { Button, Card, Sub, Text } from '@/components/ui';
 import { C, R } from '@/lib/theme';
 
 type Row = { status: string; paid_until: string | null };
@@ -62,7 +62,7 @@ export function PlanAdmin() {
 }
 const Num = ({ label, v, on }: { label: string; v: string; on: (s: string) => void }) => (
   <View style={{ gap: 6 }}>
-    <Text style={{ color: C.sub, fontSize: 14, fontWeight: '600' }}>{label}</Text>
-    <TextInput accessibilityLabel={label} value={v} onChangeText={on} inputMode="decimal" style={{ borderWidth: 1.5, borderColor: C.line, borderRadius: R.md, backgroundColor: '#fff', paddingHorizontal: 14, minHeight: 48, fontSize: 16, color: C.ink }} />
+    <Text style={{ color: C.sub, fontSize: 16, fontWeight: '600' }}>{label}</Text>
+    <TextInput accessibilityLabel={label} value={v} onChangeText={on} inputMode="decimal" style={{ borderWidth: 1.5, borderColor: C.line, borderRadius: R.md, backgroundColor: '#fff', paddingHorizontal: 14, minHeight: 52, fontSize: 18, fontFamily: 'Mukta_500Medium', color: C.ink }} />
   </View>
 );

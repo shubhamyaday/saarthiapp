@@ -20,6 +20,8 @@ export const findCity = (place?: string | null) => {
   return k ? CITY[k] : null;
 };
 
+export const citiesLike = (q: string) => { const k = q.trim().toLowerCase(); return k.length < 2 ? [] : Object.keys(CITY).filter((c) => c.startsWith(k) && c !== k).slice(0, 4).map((c) => c[0].toUpperCase() + c.slice(1)); };
+
 /** Accepts 1994-08-17, 17-08-1994 or 17/08/1994. */
 export function parseDob(s?: string | null): [number, number, number] | null {
   const v = (s ?? '').trim();

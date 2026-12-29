@@ -1,7 +1,7 @@
-// Run with: node --experimental-strip-types --test tests/logic.test.mts   (Node 22+; Deno shim below)
+// Run with: deno test -A --no-check tests/logic.test.mts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-(globalThis as any).Deno = { env: { get: (k: string) => process.env[k] } };
+import process from "node:process";
 const { assess, assessConversation, outputViolation } = await import("../safety.ts");
 const { runTool, newFx, SCHEMAS } = await import("../tools.ts");
 const { complete, normalize } = await import("../claude.ts");
@@ -40,9 +40,21 @@ test("handoff and human request set effects", async () => {
   await runTool("request_human", { reason: "distress", urgency: "high" }, c);
   assert.equal(c.fx.handoff?.guide, "pandit"); assert.equal(c.fx.humanRequested?.urgency, "high");
 });
-test("kundli without credentials returns an honest tool error, never throws", async () => {
-  const r: any = await runTool("kundli", { dob: "1994-03-14", tob: "06:30", lat: 26.8, lon: 80.9 }, ctx(["kundli"]));
-  assert.match(r.error, /not configured/);
+test("kundli is worked out here, with and without a birth time", async () => {
+  const r: any = await runTool("kundli", { dob: "1994-08-17", tob: "06:42", lat: 26.91, lon: 75.79 }, ctx(["kundli"]));
+  assert.match(r.lagna.sign, /Simha/); assert.match(r.moon_sign_rashi, /Dhanu/); assert.equal(r.houses.length, 12); assert.ok(r.dasha.current.antardasha.lord);
+  const m: any = await runTool("kundli", { dob: "1994-08-17" }, ctx(["kundli"]));
+  assert.equal(m.birth_time_known, false); assert.equal(m.houses, undefined);
+  const e: any = await runTool("kundli", { dob: "1994-08-17", tob: "06:42" }, ctx(["kundli"]));
+  assert.match(e.error, /geocode_place/);
+});
+test("panchang for a known day", async () => {
+  const r: any = await runTool("panchang", { date: "2026-12-29", lat: 28.61, lon: 77.21 }, ctx(["panchang"]));
+  assert.equal(r.tithi.name, "Shashthi"); assert.equal(r.paksha, "Krishna"); assert.match(r.vaar, /Tuesday/);
+});
+test("every guide has a subject reference", async () => {
+  const { AGENTS } = await import("../prompts_data.ts"); const { knowledge } = await import("../knowledge.ts");
+  for (const id of Object.keys(AGENTS)) assert.ok(knowledge(id).length > 1500, id);
 });
 test("schemas exist for every tool a guide can be given", async () => {
   const { AGENTS } = await import("../prompts_data.ts");

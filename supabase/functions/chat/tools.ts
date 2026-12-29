@@ -1,4 +1,5 @@
 // Tools the guides call instead of computing from memory.
+import * as jyotish from "./jyotish.ts";
 import { CITIES, DECK, DIRECTIONS, SPREADS, VASTU_ROOMS } from "./tools_data.ts";
 
 export type Fx = {
@@ -41,15 +42,15 @@ export const SCHEMAS: Record<string, unknown> = {
   },
   kundli: {
     name: "kundli",
-    description: "Vedic birth chart: lagna, planets, nakshatra, houses and Vimshottari dasha. Needs exact birth date, time and place (use geocode_place first for lat/lon). You must convert the date to YYYY-MM-DD and the time to 24-hour HH:MM yourself; ask the user if unclear.",
+    description: "Vedic birth chart: lagna, rashi, nakshatra, all nine planets with houses and dignity, house lords, full Vimshottari dasha, today's slow transits, Sade Sati and Mangal dosha. With a birth time, call geocode_place first and pass lat and lon. Without a birth time, pass only dob: it returns the Moon-sign chart. Convert the date to YYYY-MM-DD and the time to 24-hour HH:MM yourself.",
     input_schema: { type: "object", properties: {
-      dob: { type: "string", description: "YYYY-MM-DD" }, tob: { type: "string", description: "24-hour HH:MM, local time" },
+      dob: { type: "string", description: "YYYY-MM-DD" }, tob: { type: "string", description: "24-hour HH:MM, local time. Leave out if unknown." },
       lat: { type: "number" }, lon: { type: "number" },
-      tz_offset_hours: { type: "number", description: "UTC offset in hours, 5.5 for India" } }, required: ["dob", "tob", "lat", "lon"] },
+      tz_offset_hours: { type: "number", description: "UTC offset in hours, 5.5 for India" } }, required: ["dob"] },
   },
   panchang: {
     name: "panchang",
-    description: "Daily panchang for a place: tithi, nakshatra, yoga, karana, sunrise/sunset. Use for festival timing and muhurat questions.",
+    description: "Daily panchang for a place: tithi and nakshatra with end times, yoga, karana, sunrise, sunset, moonrise, Rahu Kaal, Yamaganda, Gulika and Abhijit muhurat.",
     input_schema: { type: "object", properties: {
       date: { type: "string", description: "YYYY-MM-DD" }, lat: { type: "number" }, lon: { type: "number" },
       tz_offset_hours: { type: "number" } }, required: ["date", "lat", "lon"] },
@@ -203,54 +204,6 @@ async function geocode(place: string) {
   return offlineCity(place) ?? { error: `could not find '${place}'. Ask for the nearest big city.` };
 }
 
-// ---------------- AstrologyAPI.com (kundli, panchang)
-async function astroPost(path: string, body: unknown) {
-  const u = Deno.env.get("ASTROLOGY_API_USER_ID"), k = Deno.env.get("ASTROLOGY_API_KEY");
-  if (!u || !k) throw new Error("chart service is not configured");
-  const r = await fetch(`https://json.astrologyapi.com/v1/${path}`, {
-    method: "POST", signal: AbortSignal.timeout(12000),
-    headers: { authorization: "Basic " + btoa(`${u}:${k}`), "Content-Type": "application/json", "Accept-Language": "en" },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw new Error(`chart service returned ${r.status}`);
-  return r.json();
-}
-function birthBody(a: any) {
-  const d = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(a.dob ?? ""));
-  const t = /^(\d{1,2}):(\d{2})$/.exec(String(a.tob ?? ""));
-  if (!d) throw new Error("dob must be YYYY-MM-DD");
-  if (!t) throw new Error("tob must be 24-hour HH:MM");
-  return { day: +d[3], month: +d[2], year: +d[1], hour: +t[1], min: +t[2], lat: Number(a.lat), lon: Number(a.lon), tzone: a.tz_offset_hours ?? 5.5 };
-}
-async function kundli(a: any) {
-  const body = birthBody(a);
-  const [planets, dasha] = await Promise.all([astroPost("planets", body), astroPost("current_vdasha", body)]);
-  let lagna: any = null, moon: any = null;
-  const out: Record<string, any> = {};
-  for (const p of planets as any[]) {
-    if (p.name === "Ascendant") { lagna = { sign: p.sign, degree_in_sign: +Number(p.normDegree ?? 0).toFixed(2) }; continue; }
-    out[p.name] = { sign: p.sign, degree_in_sign: +Number(p.normDegree ?? 0).toFixed(2), house: p.house, nakshatra: p.nakshatra, pada: p.nakshatra_pad,
-                    retrograde: p.isRetro === true || String(p.isRetro).toLowerCase() === "true" };
-    if (p.name === "Moon") moon = out[p.name];
-  }
-  if (!lagna || !moon) throw new Error("chart response was missing the ascendant or the Moon");
-  return {
-    source: "astrologyapi.com", ayanamsa: "Lahiri (provider default)", house_system: "whole sign", lagna,
-    moon_sign_rashi: moon.sign, birth_nakshatra: { name: moon.nakshatra, pada: moon.pada }, planets: out,
-    dasha: {
-      current_mahadasha: { lord: dasha.major?.planet, from: dasha.major?.start, to: dasha.major?.end },
-      current_antardasha: { lord: dasha.minor?.planet, start: dasha.minor?.start, end: dasha.minor?.end },
-    },
-    note: "Chart from a hosted astrology API. Accuracy depends on the exact birth time and place.",
-  };
-}
-async function panchang(a: any) {
-  const d = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(a.date ?? ""));
-  if (!d) throw new Error("date must be YYYY-MM-DD");
-  const body = { day: +d[3], month: +d[2], year: +d[1], hour: 6, min: 0, lat: Number(a.lat), lon: Number(a.lon), tzone: a.tz_offset_hours ?? 5.5 };
-  return { source: "astrologyapi.com", ...(await astroPost("basic_panchang", body)) };
-}
-
 export type Ctx = { fx: Fx; allowed: Set<string>; kb: (q: string, k: number) => Promise<unknown> };
 
 export async function runTool(name: string, a: any, c: Ctx): Promise<unknown> {
@@ -262,8 +215,8 @@ export async function runTool(name: string, a: any, c: Ctx): Promise<unknown> {
       case "draw_tarot": return tarot(a);
       case "vastu_zone_guide": return vastu(a);
       case "geocode_place": return await geocode(String(a.place ?? ""));
-      case "kundli": return await kundli(a);
-      case "panchang": return await panchang(a);
+      case "kundli": return jyotish.kundli(a);
+      case "panchang": return jyotish.panchang(a);
       case "search_knowledge": return await c.kb(String(a.query ?? ""), Number(a.k ?? 3));
       case "handoff_to_guide":
         if (!AGENT_IDS.includes(a.guide)) return { error: "unknown guide" };
@@ -276,8 +229,8 @@ export async function runTool(name: string, a: any, c: Ctx): Promise<unknown> {
     }
   } catch (e) {
     const m = String((e as Error).message ?? e);
-    if (/not configured|chart service|dob must|tob must|date must|missing/.test(m))
-      return { error: `${m}. If it is a missing or unclear detail, ask the user to confirm it and try once more; if the service is unavailable, say so honestly and give general guidance only.` };
+    if (/dob must|tob must|date must|missing|geocode_place/.test(m))
+      return { error: `${m}. Fix it yourself if you can, otherwise ask the user for that one detail.` };
     return { error: "tool failed; say so briefly and give general guidance." };
   }
 }

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, ScrollView, Text, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { billing, day, pay, renews, usePlan } from '@/lib/plan';
 import { rupees } from '@/lib/api';
-import { Button, Card, Sub } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { Button, Card, Loading, Rays, Scallop, Sub, Text, page } from '@/components/ui';
+import { BigDiya } from '@/components/lamp';
+import { C, S } from '@/lib/theme';
 
 export default function PlanScreen() {
   const r = useRouter();
@@ -38,15 +39,15 @@ export default function PlanScreen() {
     setBusy(false);
   }
 
-  if (!plan) return <ActivityIndicator color={C.brand} style={{ marginTop: 60 }} />;
+  if (!plan) return <Loading />;
   const { sub } = plan, on = renews(sub), left = !!sub && plan.access && !on && Date.parse(sub.paid_until) > Date.now();
   const inTrial = on && sub!.status === 'authenticated';
-  const h1 = { fontSize: 27, lineHeight: 35, fontWeight: '800', color: C.ink } as const;
+  const h1 = { fontSize: S.h1, fontWeight: '800' } as const;
   const month = rupees(plan.monthly_paise), first = rupees(plan.trial_paise), n = plan.trial_days;
   const starts = day(new Date(Date.now() + n * 86400000), hi);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+    <ScrollView contentContainerStyle={page}>
       <Stack.Screen options={{ title: t('Your plan', 'आपका प्लान') }} />
       {on ? (
         <>
@@ -81,6 +82,10 @@ export default function PlanScreen() {
         </>
       ) : (
         <>
+          <View style={{ marginHorizontal: -18 }}>
+            <View style={{ backgroundColor: C.sun, alignItems: 'center', paddingVertical: 18 }}><Rays color="#FFD04F" cy={75} /><BigDiya lit={[true, true, true]} size={170} /></View>
+            <Scallop color={C.sun} />
+          </View>
           <Text style={h1}>{plan.trial ? t(`${n} days for ${first}`, `${n} दिन सिर्फ़ ${first} में`) : t(`${month} a month`, `${month} हर महीने`)}</Text>
           <Sub style={{ fontSize: 16, lineHeight: 24 }}>{t('Your 41-day practice from your kundli, daily reminders, and chats with every guide.', 'कुंडली से चुना 41 दिन का संकल्प, रोज़ का रिमाइंडर, और सभी गाइड से बातचीत।')}</Sub>
           <Card style={{ gap: 12 }}>

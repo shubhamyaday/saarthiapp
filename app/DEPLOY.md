@@ -41,6 +41,15 @@ Default: ₹9 for 7 days, then ₹299 a month. Everything is free until an admin
 - Server parts: `0008_subscriptions.sql`, functions `billing` and `razorpay-webhook` (deploy the webhook with `--no-verify-jwt`), and the plan check in `chat`. Keep the two copies of `razorpay.ts` identical.
 - Google Play: a Play Store app that sells digital content must offer Google Play Billing. In India another payment system may be offered beside it, after enrolling, not in place of it. Razorpay alone is fine for the website and for an APK you share yourself, not for the Play Store build.
 
+## Guides
+- One lead guide per subject (`0009_lead_guides.sql`). Names, titles, bios, greetings and Hindi text are in the `guides` table; portraits are in `assets/guides`. Earlier guides stay in the table but are not shown.
+- What each guide knows is in `supabase/functions/chat/knowledge.ts`. Have a practitioner of each subject review it before launch.
+- Test server changes in the `chat-next` function first, then deploy the same files to `chat`.
+
+## Design
+- Look: old Indian matchbox labels. Tokens are in `lib/theme.ts`; colours come from Astryx's palette generator (MIT). Icons are Heroicons (MIT). Fonts are Anek and Mukta (OFL).
+- Astryx's own React Native package is still a test release, so the app does not install it.
+
 ## Before real users
 - Supabase > Auth > URL Configuration: add your hosted URL and `saarthi://` as redirect URLs.
 - Email confirmation is ON for email accounts.
@@ -49,5 +58,5 @@ Default: ₹9 for 7 days, then ₹299 a month. Everything is free until an admin
 - Make yourself admin (shows "Open admin" in Profile):
   `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');`
 - Delete the test user saarthi.test.user@gmail.com.
-- Set `ASTROLOGY_API_USER_ID` and `ASTROLOGY_API_KEY` secrets for kundli/panchang.
+- Charts and panchang are worked out in `supabase/functions/chat/jyotish.ts`; no astrology API key is needed.
 - Rotate any API key that was ever pasted in chat.

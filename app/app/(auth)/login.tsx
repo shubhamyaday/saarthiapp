@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NEW_LANG } from '@/lib/auth';
 import { supabase, phoneAuth } from '@/lib/supabase';
-import { Button, Sub } from '@/components/ui';
-import { C, R } from '@/lib/theme';
+import { Button, Field, H, Scallop, Segments, Sub, Text } from '@/components/ui';
+import { C, S } from '@/lib/theme';
 
 const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
 const digits = (v: string) => v.replace(/\D/g, '');
@@ -18,12 +20,13 @@ export default function Login() {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
-  const up = mode === 'up';
+  const [lang, setLang] = useState<'hi' | 'hinglish' | 'en'>('en');
+  const up = mode === 'up', t = (en: string, hi: string) => (lang === 'hi' ? hi : en);
 
   async function withPhone() {
-    if (digits(phone).length < 10) return setMsg({ t: 'Enter your 10-digit mobile number.' });
-    if (pin.length !== 4) return setMsg({ t: 'Enter your 4-digit PIN.' });
-    if (up && pin !== pin2) return setMsg({ t: 'The two PINs do not match.' });
+    if (digits(phone).length < 10) return setMsg({ t: t('Enter your 10-digit mobile number.', '10 अंकों का मोबाइल नंबर लिखें।') });
+    if (pin.length !== 4) return setMsg({ t: t('Enter your 4-digit PIN.', '4 अंकों का PIN लिखें।') });
+    if (up && pin !== pin2) return setMsg({ t: t('The two PINs do not match.', 'दोनों PIN एक जैसे नहीं हैं।') });
     try { await phoneAuth(up ? 'signup' : 'signin', phone, pin, name.trim()); } catch (e) { setPin(''); setPin2(''); setMsg({ t: (e as Error).message }); }
   }
   async function withEmail() {
@@ -36,8 +39,9 @@ export default function Login() {
   }
   async function submit() {
     setMsg(null);
-    if (up && !name.trim()) return setMsg({ t: 'Please tell us your first name.' });
+    if (up && !name.trim()) return setMsg({ t: t('Please tell us your first name.', 'अपना नाम लिखें।') });
     setBusy(true);
+    if (up) await AsyncStorage.setItem(NEW_LANG, lang).catch(() => {}); else await AsyncStorage.removeItem(NEW_LANG).catch(() => {});
     await (by === 'phone' ? withPhone() : withEmail());
     setBusy(false);
   }
@@ -45,48 +49,35 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 14, maxWidth: 460, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-        <Image source={require('../../assets/chariot.jpg')} style={{ width: 132, height: 132, borderRadius: 30 }} accessibilityLabel="Saarthi logo" />
-        <Text style={{ fontSize: 34, fontWeight: '800', color: C.brand }}>Saarthi</Text>
-        <Text style={{ fontSize: 18, color: C.ink, fontWeight: '600' }}>Small steps, every day. You are not driving alone.</Text>
-        <View style={{ flexDirection: 'row', backgroundColor: C.brandSoft, borderRadius: R.md, padding: 4 }}>
-          {(['phone', 'email'] as const).map((k) => (
-            <Pressable key={k} onPress={swap(() => setBy(k))} accessibilityRole="tab" accessibilityState={{ selected: by === k }}
-              style={{ flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: by === k ? '#fff' : 'transparent' }}>
-              <Text style={{ fontWeight: '700', fontSize: 16, color: by === k ? C.brand : C.sub }}>{k === 'phone' ? 'Mobile number' : 'Email'}</Text>
-            </Pressable>
-          ))}
-        </View>
-        {up && <Field label="First name" value={name} onChangeText={setName} autoCapitalize="words" autoComplete="given-name" />}
+      <ScrollView contentContainerStyle={{ paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
+        <Image source={require('../../assets/chariot.jpg')} style={{ width: '100%', height: up ? 120 : 180 }} resizeMode="cover" accessibilityLabel="Saarthi" />
+        <View style={{ marginTop: -11, transform: [{ scaleY: -1 }] }}><Scallop color="#fff" /></View>
+        <View style={{ paddingHorizontal: 22, gap: 16, maxWidth: 460, width: '100%', alignSelf: 'center' }}>
+        <View><H style={{ fontSize: S.hero, color: C.brand }}>Saarthi</H>
+        <Text style={{ fontSize: 18, fontWeight: '500' }}>{t('Small steps, every day. You are not driving alone.', 'रोज़ के छोटे क़दम। इस सफ़र में आप अकेले नहीं।')}</Text></View>
+        <Segments value={lang} options={[['hi', 'हिन्दी'], ['hinglish', 'Hinglish'], ['en', 'English']]} onChange={setLang} />
+        <Segments value={by} options={[['phone', t('Mobile number', 'मोबाइल नंबर')], ['email', t('Email', 'ईमेल')]]} onChange={(k) => swap(() => setBy(k))()} />
+        {up && <Field label={t('First name', 'नाम')} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="given-name" />}
         {by === 'phone' ? (
           <>
-            <Field label="Mobile number" value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d+ ]/g, ''))} keyboardType="phone-pad" autoComplete="tel" maxLength={16} />
-            <Pin label={up ? 'Choose a 4-digit PIN' : '4-digit PIN'} value={pin} onChangeText={(v) => setPin(digits(v))} />
-            {up && <Pin label="Enter the PIN again" value={pin2} onChangeText={(v) => setPin2(digits(v))} />}
-            {up && <Sub>Remember this PIN. We cannot reset it for you yet.</Sub>}
+            <Field label={t('Mobile number', 'मोबाइल नंबर')} value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d+ ]/g, ''))} keyboardType="phone-pad" autoComplete="tel" maxLength={16} />
+            <Pin label={up ? t('Choose a 4-digit PIN', '4 अंकों का PIN चुनें') : t('4-digit PIN', '4 अंकों का PIN')} value={pin} onChangeText={(v) => setPin(digits(v))} />
+            {up && <Pin label={t('Enter the PIN again', 'PIN दोबारा लिखें')} value={pin2} onChangeText={(v) => setPin2(digits(v))} />}
+            {up && <Sub>{t('Remember this PIN. We cannot reset it for you yet.', 'यह PIN याद रखें। अभी इसे बदला नहीं जा सकता।')}</Sub>}
           </>
         ) : (
           <>
-            <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-            <Field label="Password (8 or more characters)" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" />
+            <Field label={t('Email', 'ईमेल')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+            <Field label={t('Password (8 or more characters)', 'पासवर्ड (कम से कम 8 अक्षर)')} value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" />
           </>
         )}
         {msg && <Text accessibilityLiveRegion="polite" style={{ color: msg.ok ? C.ok : C.danger, fontSize: 15 }}>{msg.t}</Text>}
-        <Button title={up ? 'Create account' : 'Sign in'} onPress={submit} loading={busy} />
-        <Pressable onPress={swap(() => setMode(up ? 'in' : 'up'))} accessibilityRole="button" style={{ padding: 12, alignItems: 'center' }}>
-          <Text style={{ color: C.brand, fontWeight: '600', fontSize: 16 }}>{up ? 'Already have an account? Sign in' : 'New here? Create an account'}</Text>
-        </Pressable>
-        <Sub style={{ fontSize: 12, textAlign: 'center' }}>Saarthi guides are AI. They offer reflection and traditional perspectives, not medical, legal or financial advice.</Sub>
+        <Button title={up ? t('Create account', 'खाता बनाएँ') : t('Sign in', 'साइन इन करें')} onPress={submit} loading={busy} />
+        <Button kind="ghost" title={up ? t('Already have an account? Sign in', 'पहले से खाता है? साइन इन करें') : t('New here? Create an account', 'नए हैं? खाता बनाएँ')} onPress={swap(() => setMode(up ? 'in' : 'up'))} />
+        <Sub style={{ fontSize: 15, textAlign: 'center' }}>{t('Saarthi guides are AI. They offer reflection and traditional perspectives, not medical, legal or financial advice.', 'सारथी के गाइड AI हैं। ये पारंपरिक नज़रिया देते हैं, डॉक्टरी, क़ानूनी या वित्तीय सलाह नहीं।')}</Sub>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-function Field({ label, style, ...p }: React.ComponentProps<typeof TextInput> & { label: string }) {
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={{ color: C.sub, fontSize: 14, fontWeight: '600' }}>{label}</Text>
-      <TextInput accessibilityLabel={label} {...p} style={[{ borderWidth: 1.5, borderColor: C.line, borderRadius: R.md, backgroundColor: '#fff', paddingHorizontal: 14, minHeight: 50, fontSize: 17, color: C.ink }, style]} />
-    </View>
-  );
-}
-const Pin = (p: React.ComponentProps<typeof TextInput> & { label: string }) => <Field {...p} secureTextEntry keyboardType="number-pad" maxLength={4} autoComplete="off" style={{ fontSize: 24, letterSpacing: 14 }} />;
+const Pin = (p: React.ComponentProps<typeof TextInput> & { label: string }) => <Field {...p} secureTextEntry keyboardType="number-pad" maxLength={4} autoComplete="off" style={{ fontSize: 26, letterSpacing: 16 }} />;
