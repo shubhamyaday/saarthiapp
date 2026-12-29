@@ -19,6 +19,7 @@ export default function Chat() {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
+  const [needsPlan, setNeedsPlan] = useState(false);
   const [extra, setExtra] = useState<ChatReply | null>(null);
   const [step, setStep] = useState<null | 'confirm' | 'rate'>(null);
   const [rating, setRating] = useState(0);
@@ -50,13 +51,13 @@ export default function Chat() {
   const send = useCallback(async (t: string) => {
     const body = t.trim();
     if (!body || sending || !sess) return;
-    setText(''); setErr(''); setExtra(null); setSending(true);
+    setText(''); setErr(''); setNeedsPlan(false); setExtra(null); setSending(true);
     setMsgs((p) => [...p, { id: 'u' + Date.now(), role: 'user', content: body }]);
     try {
       const res = await sendChat(sess.id, body);
       setMsgs((p) => [...p, { id: 'a' + Date.now(), role: 'assistant', content: res.reply }]);
       if (res.crisis || res.handoff || res.human_requested) setExtra(res);
-    } catch (e) { setErr((e as Error).message); setText(body); setMsgs((p) => p.slice(0, -1)); }
+    } catch (e) { setErr((e as Error).message); setNeedsPlan((e as { code?: string }).code === 'plan_needed'); setText(body); setMsgs((p) => p.slice(0, -1)); }
     setSending(false);
   }, [sending, sess]);
 
@@ -119,7 +120,13 @@ export default function Chat() {
               </Card>
             )}
             {extra?.handoff && !extra.crisis && <Button title={`Talk to ${extra.handoff.guide} guide`} kind="ghost" onPress={doHandoff} />}
-            {err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
+            {needsPlan ? (
+              <Card style={{ gap: 10, backgroundColor: C.goldSoft, borderColor: C.gold }}>
+                <Text style={{ color: C.ink, fontSize: 16, fontWeight: '700' }}>{err}</Text>
+                <Button title="See the plan" onPress={() => r.push('/plan')} />
+                <Sub>Feeling very low or unsafe? Tele-MANAS is free, day and night: 14416. In danger, call 112.</Sub>
+              </Card>
+            ) : err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
           </View>
         } />
       {ended ? (

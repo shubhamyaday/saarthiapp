@@ -36,6 +36,7 @@ export default function Profile() {
       </View>
       {msg ? <Text style={{ color: msg === 'Saved.' ? C.ok : C.danger }}>{msg}</Text> : null}
       <Button title="Save" onPress={save} loading={busy} />
+      <Button title="My plan" kind="ghost" onPress={() => r.push('/plan')} />
       {profile?.is_admin && <Button title="Open admin" kind="ghost" onPress={() => r.push('/admin')} />}
       <Button title="Sign out" kind="ghost" onPress={() => supabase.auth.signOut()} />
     </ScrollView>

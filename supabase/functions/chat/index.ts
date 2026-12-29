@@ -107,6 +107,11 @@ Deno.serve(async (req) => {
   }
   const crisis = sres.level >= 3;
   const agentId = crisis ? "counsellor" : session.agent_id;
+  // Someone in crisis always gets an answer. Everyone else needs a plan once payments are on; a failed check lets them through.
+  if (!crisis) {
+    const { data: access } = await db.rpc("has_access", { p_user: user.id });
+    if (access === false) return json({ error: "Start your plan to keep talking to your guides.", code: "plan_needed" }, 402);
+  }
   const agent = AGENTS[agentId];
   if (!agent) return json({ error: "Unknown guide." }, 400);
 

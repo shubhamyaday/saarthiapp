@@ -28,6 +28,19 @@ because `.env` is local.
 - `lib/practices.ts` holds every practice. It is starter content: have a pandit review it before launch.
 - Reminders are local notifications, so they need a phone build (not web). Android may deliver them a few minutes late.
 
+## Paid trial and monthly plan
+Default: ₹9 for 7 days, then ₹299 a month. Everything is free until an admin switches payments on.
+1. Make yourself admin (SQL below). Prices are in Profile > Open admin > Plan.
+2. In Razorpay, turn on Subscriptions and create API keys. Start with test keys.
+3. In Razorpay > Webhooks, add `https://unvrhlbrjdhmugfkmvaj.supabase.co/functions/v1/razorpay-webhook`, choose a secret, and tick every `subscription.*` event.
+4. In Supabase > Edge Functions > Secrets, add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
+5. Do one test payment and one cancel, then switch to live keys and turn on "Ask people to pay".
+
+- New prices reach new subscribers only. An approved Autopay keeps its price.
+- One trial per account. Cancelling stops all further charges and keeps the days already paid for.
+- Server parts: `0008_subscriptions.sql`, functions `billing` and `razorpay-webhook` (deploy the webhook with `--no-verify-jwt`), and the plan check in `chat`. Keep the two copies of `razorpay.ts` identical.
+- Google Play: a Play Store app that sells digital content must offer Google Play Billing. In India another payment system may be offered beside it, after enrolling, not in place of it. Razorpay alone is fine for the website and for an APK you share yourself, not for the Play Store build.
+
 ## Before real users
 - Supabase > Auth > URL Configuration: add your hosted URL and `saarthi://` as redirect URLs.
 - Email confirmation is ON for email accounts.

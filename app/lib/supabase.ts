@@ -38,8 +38,22 @@ export async function sendChat(sessionId: string, text: string): Promise<ChatRep
     body: JSON.stringify({ session_id: sessionId, text }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Please try again.'), { code: j.code });
   return j as ChatReply;
+}
+
+/** Calls an Edge Function as the signed-in person. */
+export async function callFunction<T>(name: string, body: Record<string, unknown>): Promise<T> {
+  const { data: s } = await supabase.auth.getSession();
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session?.access_token ?? ''}`, apikey: KEY },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (!r) throw new Error('No connection. Check your internet and try again.');
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j as T;
 }
 
 /** Phone + PIN is checked on the server (supabase/functions/phone-auth), which limits wrong guesses. */

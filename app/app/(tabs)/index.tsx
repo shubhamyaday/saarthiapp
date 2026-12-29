@@ -8,6 +8,8 @@ import { Lamp } from '@/components/lamp';
 import { CONCERNS, DAYS, PLANETS, concern, explain, Lang } from '@/lib/practices';
 import { Sankalp, dayNumber, litCount, load, save, today, toggle } from '@/lib/sankalp';
 import { setReminder } from '@/lib/reminders';
+import { usePlan } from '@/lib/plan';
+import { rupees } from '@/lib/api';
 
 const page = { padding: 16, gap: 14, maxWidth: 720, width: '100%', alignSelf: 'center' } as const;
 
@@ -20,6 +22,7 @@ export default function Today() {
   const [s, setS] = useState<Sankalp | null | undefined>(undefined);
   const [synced, setSynced] = useState(true);
   const [ending, setEnding] = useState(false);
+  const { plan, locked } = usePlan();
 
   useFocusEffect(useCallback(() => {
     if (!uid) return;
@@ -67,8 +70,15 @@ export default function Today() {
         <Lamp lit={all} size={72} onDark />
       </View>
 
+      {locked && plan && (
+        <View style={st.offer}>
+          <Text style={{ color: C.ink, fontSize: 18, fontWeight: '800' }}>{plan.trial ? t(`Continue for ${rupees(plan.trial_paise)}`, `${rupees(plan.trial_paise)} में जारी रखें`) : t('Continue your practice', 'अपना संकल्प जारी रखें')}</Text>
+          <Text style={{ color: C.ink, fontSize: 15, lineHeight: 22 }}>{plan.trial ? t(`${plan.trial_days} days for ${rupees(plan.trial_paise)}, then ${rupees(plan.monthly_paise)} a month. Your lamps are safe.`, `${plan.trial_days} दिन ${rupees(plan.trial_paise)} में, फिर ${rupees(plan.monthly_paise)} हर महीने। आपके दीये सुरक्षित हैं।`) : t(`${rupees(plan.monthly_paise)} a month. Your lamps are safe.`, `${rupees(plan.monthly_paise)} हर महीने। आपके दीये सुरक्षित हैं।`)}</Text>
+          <Button title={t('See the plan', 'प्लान देखें')} onPress={() => r.push('/plan')} />
+        </View>
+      )}
       {rows.map((x, i) => (
-        <Pressable key={i} onPress={() => update(toggle(s, i as 0 | 1 | 2))} accessibilityRole="checkbox" accessibilityState={{ checked: done[i] }} accessibilityLabel={`${x.h}. ${x.b}`}
+        <Pressable key={i} onPress={() => (locked ? r.push('/plan') : update(toggle(s, i as 0 | 1 | 2)))} accessibilityRole="checkbox" accessibilityState={{ checked: done[i] }} accessibilityLabel={`${x.h}. ${x.b}`}
           style={[st.task, done[i] && { backgroundColor: C.goldSoft, borderColor: C.gold }]}>
           <View style={[st.tick, done[i] && { backgroundColor: C.brand, borderColor: C.brand }]}>{done[i] && <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>✓</Text>}</View>
           <View style={{ flex: 1, gap: 3 }}>
@@ -122,6 +132,7 @@ const st = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: '800', color: C.ink, marginTop: 10 },
   day: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.brand, borderRadius: R.lg, padding: 20 },
   task: { flexDirection: 'row', gap: 14, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1.5, borderColor: C.line, padding: 16 },
+  offer: { gap: 10, backgroundColor: C.goldSoft, borderColor: C.gold, borderWidth: 1.5, borderRadius: R.md, padding: 16 },
   tick: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: C.sub, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   lamps: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.card, borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 6 },
   lamp: { width: '14.28%', alignItems: 'center', paddingVertical: 5 },

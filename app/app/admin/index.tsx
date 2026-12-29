@@ -3,15 +3,16 @@ import { ScrollView, Text, View, ActivityIndicator } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { supabase, Guide } from '@/lib/supabase';
 import { Button, Card, Sub, Chip } from '@/components/ui';
+import { PlanAdmin } from '@/components/plan-admin';
 import { C } from '@/lib/theme';
 
 type Review = { session_id: string; guide_id: string | null; agent_id: string; rating: number; comment: string | null; hidden: boolean; created_at: string };
 type Safety = { id: number; agent_id: string | null; categories: string[] | null; excerpt: string | null; human_requested: boolean; status: string; created_at: string };
-type Tab = 'guides' | 'reviews' | 'safety';
+type Tab = 'plan' | 'guides' | 'reviews' | 'safety';
 
 export default function Admin() {
   const { profile, loading } = useAuth();
-  const [tab, setTab] = useState<Tab>('guides');
+  const [tab, setTab] = useState<Tab>('plan');
   const [guides, setGuides] = useState<Guide[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [events, setEvents] = useState<Safety[]>([]);
@@ -33,8 +34,9 @@ export default function Admin() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 10, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['guides', 'reviews', 'safety'] as Tab[]).map((t) => <Button key={t} title={t[0].toUpperCase() + t.slice(1)} kind={tab === t ? 'primary' : 'ghost'} onPress={() => setTab(t)} style={{ flex: 1, minHeight: 40 }} />)}
+        {(['plan', 'guides', 'reviews', 'safety'] as Tab[]).map((t) => <Button key={t} title={t[0].toUpperCase() + t.slice(1)} kind={tab === t ? 'primary' : 'ghost'} onPress={() => setTab(t)} style={{ flex: 1, minHeight: 40, paddingHorizontal: 4 }} />)}
       </View>
+      {tab === 'plan' && <PlanAdmin />}
       {tab === 'guides' && guides.map((g) => (
         <Card key={g.id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

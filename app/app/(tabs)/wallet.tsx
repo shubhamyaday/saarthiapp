@@ -1,8 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { rupees } from '@/lib/api';
+import { day, renews, usePlan } from '@/lib/plan';
 import { Card, Sub, Button } from '@/components/ui';
 import { C } from '@/lib/theme';
 
@@ -11,6 +12,8 @@ export default function Wallet() {
   const [bal, setBal] = useState<number | null>(null);
   const [txns, setTxns] = useState<Txn[]>([]);
   const [note, setNote] = useState('');
+  const r = useRouter();
+  const { plan } = usePlan();
   useFocusEffect(useCallback(() => {
     supabase.rpc('wallet_balance').then(({ data }) => setBal(Number(data ?? 0)));
     supabase.from('wallet_txns').select('id,amount_paise,kind,note,created_at').order('created_at', { ascending: false }).limit(50).then(({ data }) => setTxns((data as Txn[]) ?? []));
@@ -23,7 +26,13 @@ export default function Wallet() {
             <Text style={{ color: '#D9DDFB', fontSize: 13 }}>Wallet balance</Text>
             <Text style={{ color: '#fff', fontSize: 36, fontWeight: '800' }}>{bal === null ? '…' : rupees(bal)}</Text>
           </Card>
-          <Button title="Add money" kind="ghost" onPress={() => setNote('Online top-ups are not switched on yet. Chats are free while we are in early access.')} />
+          {plan?.enabled && (
+            <Card style={{ gap: 10 }}>
+              <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>{renews(plan.sub) ? `Your plan is on. Next payment ${day(plan.sub!.paid_until, false)}` : plan.sub && plan.access && Date.parse(plan.sub.paid_until) > Date.now() ? `Plan cancelled. Open until ${day(plan.sub.paid_until, false)}` : plan.trial ? `${plan.trial_days} days for ${rupees(plan.trial_paise)}, then ${rupees(plan.monthly_paise)} a month` : `${rupees(plan.monthly_paise)} a month`}</Text>
+              <Button title={plan.sub && plan.access ? 'Manage plan' : 'See the plan'} onPress={() => r.push('/plan')} />
+            </Card>
+          )}
+          <Button title="Add money" kind="ghost" onPress={() => setNote('Online top-ups are not switched on yet.' + (plan?.enabled ? ' Your plan covers all chats.' : ' Chats are free while we are in early access.'))} />
           {note ? <Sub>{note}</Sub> : null}
           <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink, marginTop: 8 }}>History</Text>
         </View>

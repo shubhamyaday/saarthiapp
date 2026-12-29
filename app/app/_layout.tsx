@@ -21,6 +21,7 @@ function Gate() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="sankalp/new" options={{ title: '' }} />
+      <Stack.Screen name="plan" options={{ title: '' }} />
       <Stack.Screen name="category/[id]" options={{ title: '' }} />
       <Stack.Screen name="guide/[id]" options={{ title: '' }} />
       <Stack.Screen name="chat/[id]" options={{ title: '' }} />

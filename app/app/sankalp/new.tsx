@@ -8,6 +8,8 @@ import { Button, Card, Sub } from '@/components/ui';
 import { DAYS, PLANETS, concern, explain, makePlan, Lang } from '@/lib/practices';
 import { chart, findCity, parseDob, parseTob } from '@/lib/kundli';
 import { create, save } from '@/lib/sankalp';
+import { usePlan } from '@/lib/plan';
+import { rupees } from '@/lib/api';
 import { canRemind, setReminder } from '@/lib/reminders';
 
 const TIMES: (string | null)[] = ['06:30', '08:00', '13:00', '20:00', null];
@@ -21,6 +23,7 @@ export default function NewSankalp() {
   const l: Lang = profile?.language === 'hi' ? 'hi' : 'en';
   const t = (en: string, hi: string) => (l === 'hi' ? hi : en);
   const [f, setF] = useState({ dob: '', tob: '', birth_place: '' });
+  const { plan: price, locked } = usePlan();
   const filled = useRef(false);
   const [ready, setReady] = useState(false);
   const [time, setTime] = useState<string | null>(canRemind ? '08:00' : null);
@@ -47,6 +50,7 @@ export default function NewSankalp() {
     setReady(true); // the plan is worked out on the phone, so a failed save does not block it
   }
   async function begin() {
+    if (locked) return r.push('/plan');
     setBusy(true); setErr('');
     try {
       const title = 'Saarthi', body = t('Your three small steps are waiting. Light today’s lamp.', 'आपके तीन छोटे काम बाकी हैं। आज का दीया जलाएँ।');
@@ -73,7 +77,7 @@ export default function NewSankalp() {
       ) : (
         <>
           <Text style={{ fontSize: 25, lineHeight: 33, fontWeight: '800', color: C.ink }}>{t(`Your ${DAYS}-day practice`, `आपका ${DAYS} दिन का संकल्प`)}</Text>
-          <Sub style={{ fontSize: 16, lineHeight: 24 }}>{t('About ten minutes a day. It costs nothing.', 'रोज़ क़रीब दस मिनट। कोई ख़र्च नहीं।')}</Sub>
+          <Sub style={{ fontSize: 16, lineHeight: 24 }}>{t('About ten minutes a day. No stones or rituals to buy.', 'रोज़ क़रीब दस मिनट। कोई रत्न या पूजा ख़रीदनी नहीं है।')}</Sub>
           <Item h={t('Mantra, 11 times', 'मंत्र, 11 बार')} b={PLANETS[plan.mantra].mantra[l]} w={why.mantra} />
           <Item h={t('One act of kindness', 'एक नेक काम')} b={PLANETS[plan.seva].seva[l]} w={why.seva} />
           <Item h={t('One real step, new each day', 'एक ठोस क़दम, हर दिन नया')} b={c.steps[0][l]} w={t('This is the part that changes things.', 'असली बदलाव इसी से आता है।')} />
@@ -92,7 +96,8 @@ export default function NewSankalp() {
             </View>
           ) : <Sub>{t('Daily reminders work in the phone app.', 'रोज़ का रिमाइंडर फ़ोन ऐप में मिलता है।')}</Sub>}
           {err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
-          <Button title={t('Begin today', 'आज से शुरू करें')} onPress={begin} loading={busy} />
+          {locked && price && <Sub style={{ fontSize: 15 }}>{price.trial ? t(`${price.trial_days} days for ${rupees(price.trial_paise)}, then ${rupees(price.monthly_paise)} a month.`, `${price.trial_days} दिन ${rupees(price.trial_paise)} में, फिर ${rupees(price.monthly_paise)} हर महीने।`) : t(`${rupees(price.monthly_paise)} a month.`, `${rupees(price.monthly_paise)} हर महीने।`)}</Sub>}
+          <Button title={locked ? t('See the plan to begin', 'शुरू करने के लिए प्लान देखें') : t('Begin today', 'आज से शुरू करें')} onPress={begin} loading={busy} />
           <Button title={t('Change birth details', 'जन्म विवरण बदलें')} kind="ghost" onPress={() => setReady(false)} />
           <Sub style={{ fontSize: 13 }}>{t('These are traditional practices for calm and discipline. They do not guarantee any result and never replace medical, legal or financial help.', 'ये मन की शांति और अनुशासन के पारंपरिक अभ्यास हैं। इनसे किसी नतीजे की गारंटी नहीं है और ये डॉक्टर, वकील या वित्तीय सलाह की जगह नहीं लेते।')}</Sub>
         </>
