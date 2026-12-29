@@ -30,7 +30,9 @@ because `.env` is local.
 
 ## Before real users
 - Supabase > Auth > URL Configuration: add your hosted URL and `saarthi://` as redirect URLs.
-- Email confirmation is ON. For phone sign-up, enable an SMS provider (Twilio/MessageBird/Vonage) in Auth > Providers > Phone.
+- Email confirmation is ON for email accounts.
+- Phone accounts use a 4-digit PIN checked by the `phone-auth` Edge Function (deploy with `--no-verify-jwt`; tables in `0007_phone_pin.sql`).
+  Five wrong PINs lock a number. It does not prove who owns the number, and there is no PIN reset: add SMS codes before a public launch.
 - Make yourself admin (shows "Open admin" in Profile):
   `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');`
 - Delete the test user saarthi.test.user@gmail.com.

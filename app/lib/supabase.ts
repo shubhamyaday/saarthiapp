@@ -41,3 +41,17 @@ export async function sendChat(sessionId: string, text: string): Promise<ChatRep
   if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
   return j as ChatReply;
 }
+
+/** Phone + PIN is checked on the server (supabase/functions/phone-auth), which limits wrong guesses. */
+export async function phoneAuth(action: 'signin' | 'signup', phone: string, pin: string, name?: string): Promise<void> {
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/phone-auth`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: KEY },
+    body: JSON.stringify({ action, phone, pin, name }),
+  }).catch(() => null);
+  if (!r) throw new Error('No connection. Check your internet and try again.');
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  const { error } = await supabase.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
+  if (error) throw new Error(error.message);
+}
