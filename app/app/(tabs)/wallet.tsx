@@ -20,7 +20,7 @@ export default function Wallet() {
       ListHeaderComponent={
         <View style={{ gap: 12, marginBottom: 6 }}>
           <Card style={{ backgroundColor: C.brand, borderColor: C.brand }}>
-            <Text style={{ color: '#FFE9DC', fontSize: 13 }}>Wallet balance</Text>
+            <Text style={{ color: '#D9DDFB', fontSize: 13 }}>Wallet balance</Text>
             <Text style={{ color: '#fff', fontSize: 36, fontWeight: '800' }}>{bal === null ? '…' : rupees(bal)}</Text>
           </Card>
           <Button title="Add money" kind="ghost" onPress={() => setNote('Online top-ups are not switched on yet. Chats are free while we are in early access.')} />

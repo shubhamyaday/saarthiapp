@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { Button, Sub } from '@/components/ui';
 import { C, R } from '@/lib/theme';
@@ -40,8 +40,9 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 14, maxWidth: 460, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+        <Image source={require('../../assets/chariot.jpg')} style={{ width: 148, height: 148, borderRadius: 34 }} accessibilityLabel="Saarthi logo" />
         <Text style={{ fontSize: 34, fontWeight: '800', color: C.brand }}>Saarthi</Text>
-        <Text style={{ fontSize: 18, color: C.ink, fontWeight: '600' }}>Find your guide, find your way.</Text>
+        <Text style={{ fontSize: 18, color: C.ink, fontWeight: '600' }}>Small steps, every day. You are not driving alone.</Text>
         <Sub>{mode === 'in' ? 'Welcome back. Sign in with your phone or email.' : 'Create your account with a phone number or email.'}</Sub>
         {mode === 'up' && <Field label="First name" value={name} onChangeText={setName} autoCapitalize="words" />}
         <Field label="Phone or email" value={id} onChangeText={setId} autoCapitalize="none" keyboardType="email-address" />

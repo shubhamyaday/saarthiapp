@@ -16,7 +16,7 @@ export default function Chats() {
   if (!rows) return <ActivityIndicator color={C.brand} style={{ marginTop: 60 }} />;
   return (
     <FlatList data={rows} keyExtractor={(x) => x.id} contentContainerStyle={{ padding: 16, gap: 10 }}
-      ListEmptyComponent={<View style={{ alignItems: 'center', marginTop: 60, gap: 8 }}><Text style={{ fontSize: 40 }}>✦</Text><Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>No chats yet</Text><Sub>Pick a guide from Home to begin.</Sub></View>}
+      ListEmptyComponent={<View style={{ alignItems: 'center', marginTop: 60, gap: 8 }}><Text style={{ fontSize: 40 }}>✦</Text><Text style={{ fontSize: 18, fontWeight: '700', color: C.ink }}>No chats yet</Text><Sub>Pick a guide from Guides to begin.</Sub></View>}
       renderItem={({ item }) => (
         <Pressable onPress={() => r.push(`/chat/${item.id}`)}>
           <Card style={{ gap: 6 }}>
